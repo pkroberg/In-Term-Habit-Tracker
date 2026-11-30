@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from datetime import date
 
+from rich.cells import cell_len, set_cell_size
+from rich.text import Text
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal
+from textual.geometry import Region
 from textual.message import Message
 from textual.reactive import reactive
 from textual.widgets import Input, Static
@@ -17,6 +20,7 @@ CHECKED = "●"
 UNCHECKED = "○"
 CURSOR = "▶"
 CURSOR_END = "◀"  # sits at the right edge of the table
+ELLIPSIS = "..."  # marks a sentence that doesn't fit its column
 
 
 class HabitCell(Static):
@@ -51,10 +55,40 @@ class NoteInput(Input):
 
     BINDINGS = [Binding("escape", "leave", "Done", show=False)]
 
+    @property
+    def _value(self) -> Text:
+        """While not being edited, a sentence too long for the column is cut
+        short with "..." (display only; the full sentence is kept)."""
+        text = super()._value
+        width = self.scrollable_content_region.width
+        if self.has_focus or width <= len(ELLIPSIS) or cell_len(self.value) <= width:
+            return text
+        shown = set_cell_size(self.value, width - len(ELLIPSIS)).rstrip()
+        return Text(shown + ELLIPSIS, no_wrap=True, overflow="ignore", end="")
+
+    def on_focus(self) -> None:
+        # Show the full sentence for editing, then bring the cursor into view
+        # once the field has been re-measured. (Textual's Input skips this
+        # scroll for text it hasn't edited yet, and the shortened "..." version
+        # is too narrow to scroll anyway, so do it explicitly.)
+        self.refresh(layout=True)
+        self.call_after_refresh(self._reveal_cursor)
+
+    def _reveal_cursor(self) -> None:
+        self.scroll_to_region(
+            Region(self._cursor_offset, 0, width=1, height=1),
+            force=True,
+            animate=False,
+        )
+
     def on_blur(self) -> None:
         # After editing a long sentence, show its beginning again, not the end.
         self.cursor_position = 0
         self.scroll_to(x=0, animate=False)
+        self.refresh(layout=True)
+
+    def on_resize(self) -> None:
+        self.refresh()
 
     def action_leave(self) -> None:
         row = self.parent
