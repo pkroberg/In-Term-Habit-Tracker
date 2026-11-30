@@ -5,6 +5,7 @@ A monthly habit tracker for the terminal, built with [Textual](https://textual.t
 - One month on screen at a time; step between months with `[` / `]` (or ← / →).
 - Per day: up to 5 habit checkboxes, hours of deep work, and one sentence for the day's memorable moment.
 - A line chart of deep work hours for each day of the month.
+- A line chart of completed habits for each day of the month.
 - The first time you open a month, you pick its habits (prefilled from your most recent month). Press `h` to change them later. Renamed habits keep their checkmarks.
 
 ## Install & run
