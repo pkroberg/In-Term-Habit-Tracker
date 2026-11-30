@@ -70,6 +70,11 @@ Screen {
     width: 2;
 }
 
+.col-cursor-end {
+    width: 2;
+    text-align: right;
+}
+
 .col-day {
     width: 8;
 }
@@ -121,14 +126,17 @@ DayRow.-today .col-day {
     text-style: bold underline;
 }
 
-DayRow .col-cursor {
+DayRow .col-cursor,
+DayRow .col-cursor-end {
     color: $white;
     text-style: bold;
 }
 
+/* the selected day: ▶ … ◀ brackets plus the whole row in bold */
 DayRow.-cursor .col-day,
 DayRow.-cursor .col-dw,
-DayRow.-cursor HabitCell.-checked {
+DayRow.-cursor HabitCell,
+DayRow.-cursor NoteInput {
     text-style: bold;
 }
 

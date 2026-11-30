@@ -15,7 +15,8 @@ from ..models import DEEP_WORK_STEP, MAX_NOTE, DayEntry, clamp_deep_work, clean_
 
 CHECKED = "●"
 UNCHECKED = "○"
-CURSOR = "▸"
+CURSOR = "▶"
+CURSOR_END = "◀"  # sits at the right edge of the table
 
 
 class HabitCell(Static):
@@ -108,6 +109,7 @@ class DayRow(Horizontal, can_focus=True):
             compact=True,
             classes="col-note",
         )
+        yield Static("", classes="col-cursor-end")
 
     def _deep_work_text(self) -> str:
         hours = self.entry.deep_work
@@ -125,6 +127,7 @@ class DayRow(Horizontal, can_focus=True):
     def _set_cursor(self, on: bool) -> None:
         self.set_class(on, "-cursor")
         self.query_one(".col-cursor", Static).update(CURSOR if on else "")
+        self.query_one(".col-cursor-end", Static).update(CURSOR_END if on else "")
 
     def on_descendant_focus(self) -> None:
         self._set_cursor(True)
